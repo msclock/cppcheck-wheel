@@ -86,7 +86,7 @@ test-skip = ["*-win_arm64", "*-macosx_universal2:arm64"]
 
 [tool.cibuildwheel.linux]
 before-build = [
-  'yum install zip perl-IPC-Cmd -y || apk add zip || true',
+  'yum install zip perl-IPC-Cmd -y || dnf install zip perl-IPC-Cmd -y || apk add zip || true',
   'apt update && apt install zip pkg-config -y || true',
   'pip install cmake==4.4.4',
   'pip install ninja==1.13.2',
@@ -95,8 +95,12 @@ before-build = [
 ]
 
 [[tool.cibuildwheel.overrides]]
-select = "*linux_{i686,x86_64,aarch64,armv7l,ppc64le,s390x}"
+select = "*linux_{i686,x86_64,aarch64,armv7l,ppc64le,s390x,riscv64}"
 environment = { VCPKG_FORCE_SYSTEM_BINARIES = "1" }
+
+[[tool.cibuildwheel.overrides]]
+select = "*manylinux_riscv64"
+environment = { VCPKG_FORCE_SYSTEM_BINARIES = "1", LDFLAGS = "-Wl,-Ttext-segment=0x200000" }
 
 [tool.pytest.ini_options]
 minversion = "6.0"
